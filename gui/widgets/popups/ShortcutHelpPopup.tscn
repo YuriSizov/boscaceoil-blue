@@ -298,11 +298,21 @@ layout_mode = 2
 key_text = "ui_paste"
 description_text = "Paste copied notes"
 
-[node name="Spacer2" type="Control" parent="Layout/Content/ContentBox/ScrollContainer/MarginContainer/Layout/Section2/PatternStampingList" index="4"]
+[node name="ShortcutLine9" parent="Layout/Content/ContentBox/ScrollContainer/MarginContainer/Layout/Section2/PatternStampingList" index="4" instance=ExtResource("2_1wrnf")]
+layout_mode = 2
+key_text = "ui_cut"
+description_text = "Cut selected notes"
+
+[node name="ShortcutLine10" parent="Layout/Content/ContentBox/ScrollContainer/MarginContainer/Layout/Section2/PatternStampingList" index="5" instance=ExtResource("2_1wrnf")]
+layout_mode = 2
+key_text = "ui_text_delete"
+description_text = "Delete selected notes"
+
+[node name="Spacer2" type="Control" parent="Layout/Content/ContentBox/ScrollContainer/MarginContainer/Layout/Section2/PatternStampingList" index="6"]
 custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 
-[node name="Label2" type="Label" parent="Layout/Content/ContentBox/ScrollContainer/MarginContainer/Layout/Section2/PatternStampingList" index="5"]
+[node name="Label2" type="Label" parent="Layout/Content/ContentBox/ScrollContainer/MarginContainer/Layout/Section2/PatternStampingList" index="7"]
 auto_translate_mode = 1
 layout_mode = 2
 size_flags_horizontal = 0

@@ -155,16 +155,23 @@ func _shortcut_input(event: InputEvent) -> void:
 	
 	if event.is_action_pressed("bosca_notemap_cursor_bigger", true, true):
 		_adjust_note_cursor(1)
-		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("bosca_notemap_cursor_smaller", true, true):
 		_adjust_note_cursor(-1)
-		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_copy", false, true):
 		_copy_selected_notes()
-		get_viewport().set_input_as_handled()
+		if not _note_copied_buffer.is_empty():
+			Controller.update_status("SELECTED NOTES COPIED", Controller.StatusLevel.INFO)
+	elif event.is_action_pressed("ui_text_delete"):
+		if _delete_selected_notes():
+			Controller.update_status("SELECTED NOTES DELETED", Controller.StatusLevel.INFO)
+	elif event.is_action_pressed("ui_cut"):
+		_copy_selected_notes()
+		_delete_selected_notes()
+		if not _note_copied_buffer.is_empty():
+			Controller.update_status("SELECTED NOTES CUT", Controller.StatusLevel.INFO)
 	elif event.is_action_pressed("ui_paste", false, true):
 		_paste_selected_notes()
-		get_viewport().set_input_as_handled()
+	get_viewport().set_input_as_handled()
 
 
 func _physics_process(_delta: float) -> void:
@@ -841,8 +848,6 @@ func _copy_selected_notes() -> void:
 		
 		_note_copied_buffer[i] = relative_data
 	
-	if not _note_copied_buffer.is_empty():
-		Controller.update_status("SELECTED NOTES COPIED", Controller.StatusLevel.INFO)
 
 
 func _paste_selected_notes() -> void:
@@ -897,7 +902,29 @@ func _paste_selected_notes() -> void:
 	
 	Controller.state_manager.commit_state_change(pattern_state)
 
-
+func _delete_selected_notes() -> bool:
+	var notes_to_remove: Array[Vector3i] = []
+	if not Controller.current_song || not current_pattern:
+		return false
+	for active_note in _active_notes:
+		if not active_note.selected:
+			continue
+		notes_to_remove.push_back(current_pattern.get_note(active_note.note_value, active_note.note_index, true))
+	
+	var pattern_state := Controller.state_manager.create_state_change(StateManager.StateChangeType.PATTERN, Controller.current_pattern_index)
+	var state_context := pattern_state.get_context()
+	state_context["removed"] = notes_to_remove
+	pattern_state.add_do_action(func() -> void:
+		var reference_pattern := Controller.current_song.patterns[pattern_state.reference_id]
+		reference_pattern.remove_notes(state_context.removed)
+	)
+	pattern_state.add_undo_action(func() -> void:
+		var reference_pattern := Controller.current_song.patterns[pattern_state.reference_id]
+		reference_pattern.restore_notes(state_context.removed)
+	)
+		
+	Controller.state_manager.commit_state_change(pattern_state)
+	return !notes_to_remove.is_empty()
 class NoteRow:
 	var note_index: int = -1
 	var label: String = ""
